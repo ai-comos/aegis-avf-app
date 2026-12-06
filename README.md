@@ -16,3 +16,11 @@ Android Virtualization Framework (AVF) host application (`MainActivity.java`) fo
 
 * Verified hardware prototype / `v1` baseline for testing on 16 KB-page-size Android (`pKVM`).
 * Part of the **Aegis Sovereign** stack (`aegissovereign.io` / `@aegissovereign-ai`), developed by Andrew Nguyen (Orion Vaytris) — **Aegis Sovereign Pty Ltd** (Australia), Australian Provisional Patent Application No. `2026904043` (priority date 4 December 2026).
+
+## Related aegis-avf-app Repositories
+
+* **`ai-comos/aegis-sovereign-architecture`** — Dual-plane deterministic safety runtime specification, 64-byte cache-aligned gate ABI (`omega_gate_abi.hpp`), formal invariants (`FORMAL_INVARIANTS.md`), and standalone WORM ledger verifier (`verify_worm_chain.py`).
+* **`ai-comos/aegis-pixel-pkvm`** — Rust `no_std` protected Microdroid pVM enclave payload (`libaegis_payload.so`) for Google Pixel 10 Pro using CNSA 2.0 `ML-DSA-87` and `ML-KEM-1024`, Secretkeeper-derived instance secrets, 16 KB ELF alignment, and `VERIFIED_PKVM_MANIFEST.txt`.
+* **`ai-comos/aegis-avf-app`** — Android Virtualization Framework (AVF) host application (`MainActivity.java`) booting a protected Microdroid pVM (`DEBUG_LEVEL_NONE`) over `AF_VSOCK` (`port 50001`) to request and verify `SEALED_QUOTE_V1` freshness quotes.
+
+Website: [aegissovereign.io](https://aegissovereign.io/) | Channel: [@aegissovereign-ai](https://youtube.com/@aegissovereign-ai)
