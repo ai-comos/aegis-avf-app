@@ -194,12 +194,15 @@ public class MainActivity extends Activity {
                 callEnclave(connectVsock, vm, OP_QUIT, new byte[0], 15);
                 return;
             }
-            String note = new String(resp, 0, noteLen, StandardCharsets.UTF_8);
+            String note = formatQuoteDisplay(resp, noteLen);
             byte[] sig = Arrays.copyOfRange(resp, noteLen, resp.length);
 
             byte[] verReq = new byte[sig.length + challenge.length + 64];
             System.arraycopy(sig, 0, verReq, 0, sig.length);
             System.arraycopy(challenge, 0, verReq, sig.length, challenge.length);
+            if (pk == null || pk.length < 64) {
+                throw new IllegalStateException("Invalid sealed PK length");
+            }
             System.arraycopy(pk, 0, verReq, sig.length + challenge.length, 64);
 
             byte[] verRes = callEnclave(connectVsock, vm, OP_VERIFY, verReq, 15);
@@ -212,5 +215,20 @@ public class MainActivity extends Activity {
             appendLog("VSOCK_ERR: " + cause.getClass().getSimpleName() + ": " + cause.getMessage());
             Log.e(TAG, "runAttestQuote failed", t);
         }
+    }
+
+    private static String formatQuoteDisplay(byte[] resp, int noteLen) {
+        int len = Math.max(0, Math.min(noteLen, resp.length));
+        byte[] prefix = "AEGIS_ML_DSA_87_QUOTE".getBytes(StandardCharsets.US_ASCII);
+        boolean hasPrefix = len >= prefix.length;
+        for (int i = 0; hasPrefix && i < prefix.length; i++) {
+            if (resp[i] != prefix[i]) hasPrefix = false;
+        }
+        int start = hasPrefix ? prefix.length : 0;
+        StringBuilder sb = new StringBuilder(hasPrefix ? "AEGIS_ML_DSA_87_QUOTE:" : "");
+        for (int i = start; i < len; i++) {
+            sb.append(String.format("%02x", resp[i] & 0xFF));
+        }
+        return sb.toString();
     }
 }
